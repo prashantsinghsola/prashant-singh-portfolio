@@ -1,0 +1,197 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/helpers.php';
+
+$db = getDB();
+$s  = getAllSettings();
+
+$projects  = $db->query("SELECT * FROM projects ORDER BY featured DESC, sort_order ASC, id ASC")->fetchAll();
+$skillRows = $db->query("SELECT * FROM skills ORDER BY category, sort_order")->fetchAll();
+$skills    = [];
+foreach ($skillRows as $sk) {
+    $skills[$sk['category']]['icon']    = $sk['category_icon'];
+    $skills[$sk['category']]['items'][] = $sk;
+}
+
+$siteName     = $s['site_name']              ?? 'Alex Morgan';
+$siteEmail    = $s['site_email']             ?? 'alex@example.com';
+$siteRole     = $s['site_role']              ?? 'Full Stack Developer|PHP Expert';
+$siteLocation = $s['site_location']          ?? 'India';
+$available    = ($s['site_available'] ?? '1') === '1';
+$profileImg   = $s['profile_image']          ?? '';
+$aboutImg     = $s['about_image']            ?? '';
+$aboutTitle   = $s['about_title']            ?? 'Crafting digital experiences';
+$aboutText1   = $s['about_text1']            ?? '';
+$aboutText2   = $s['about_text2']            ?? '';
+$aboutChips   = array_filter(array_map('trim', explode(',', $s['about_chips'] ?? 'Problem Solver,Clean Code')));
+$statProjects = $s['hero_stats_projects']    ?? '50';
+$statExp      = $s['hero_stats_experience']  ?? '5';
+$statClients  = $s['hero_stats_clients']     ?? '30';
+$socialGithub = $s['social_github']          ?? '#';
+$socialLinkedin=$s['social_linkedin']        ?? '#';
+$socialTwitter= $s['social_twitter']         ?? '#';
+
+$pageTitle = $siteName . ' — Portfolio';
+include 'includes/header.php';
+?>
+
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-tag"><?= $available ? '✨ Available for hire' : '🔴 Currently unavailable' ?></div>
+      <h1 class="hero-name">Hi, I'm<br><span class="highlight"><?= htmlspecialchars($siteName) ?></span></h1>
+      <p class="hero-role">I'm a <span id="typedRole" data-roles="<?= htmlspecialchars($siteRole) ?>"></span><span style="color:var(--accent)">|</span></p>
+      <p class="hero-desc">I build fast, modern web applications with clean code and beautiful UIs. Passionate about PHP, performance, and great user experiences.</p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn btn-primary">View Projects →</a>
+        <a href="#contact"  class="btn btn-outline">Hire Me</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num" data-target="<?= (int)$statProjects ?>" data-suffix="+"><?= $statProjects ?>+</div>
+          <div class="stat-label">Projects Done</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="<?= (int)$statExp ?>" data-suffix="yr"><?= $statExp ?>yr</div>
+          <div class="stat-label">Experience</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="<?= (int)$statClients ?>" data-suffix="+"><?= $statClients ?>+</div>
+          <div class="stat-label">Happy Clients</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-photo">
+      <div class="photo-ring"></div>
+      <div class="photo-frame">
+        <img src="<?= $profileImg ? htmlspecialchars($profileImg) : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=480&fit=crop&crop=face' ?>"
+             alt="<?= htmlspecialchars($siteName) ?>" loading="lazy">
+      </div>
+      <div class="photo-badge"><?= $available ? '💻 Open to Work' : '👨‍💻 Busy Coding' ?></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal">
+        <img src="<?= $aboutImg ? htmlspecialchars($aboutImg) : 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=600&h=700&fit=crop' ?>"
+             alt="About" loading="lazy">
+      </div>
+      <div class="about-text reveal">
+        <div class="section-label">About Me</div>
+        <h2 class="section-title"><?= htmlspecialchars($aboutTitle) ?></h2>
+        <?php if ($aboutText1): ?><p><?= nl2br(htmlspecialchars($aboutText1)) ?></p><?php endif; ?>
+        <?php if ($aboutText2): ?><p><?= nl2br(htmlspecialchars($aboutText2)) ?></p><?php endif; ?>
+        <?php if (!empty($aboutChips)): ?>
+        <div class="about-chips">
+          <?php foreach ($aboutChips as $chip): ?><span class="chip"><?= htmlspecialchars($chip) ?></span><?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+        <br><a href="#contact" class="btn btn-primary" style="margin-top:.5rem">Let's Talk →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="skills-section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">What I Know</div>
+      <h2 class="section-title">My Tech Stack</h2>
+    </div>
+    <div class="skills-grid stagger-children">
+      <?php foreach ($skills as $category => $data): ?>
+      <div class="skill-category">
+        <div class="skill-cat-title"><span class="skill-cat-icon"><?= htmlspecialchars($data['icon']) ?></span><?= htmlspecialchars($category) ?></div>
+        <?php foreach ($data['items'] as $skill): ?>
+        <div class="skill-item">
+          <div class="skill-info">
+            <span class="skill-name"><?= htmlspecialchars($skill['name']) ?></span>
+            <span class="skill-pct"><?= $skill['percentage'] ?>%</span>
+          </div>
+          <div class="skill-bar"><div class="skill-fill" data-width="<?= $skill['percentage'] ?>%"></div></div>
+        </div>
+        <?php endforeach; ?>
+      </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">My Work</div>
+      <h2 class="section-title">Featured Projects</h2>
+    </div>
+    <div class="projects-grid stagger-children">
+      <?php foreach ($projects as $p):
+        $tags   = array_filter(array_map('trim', explode(',', $p['tags'])));
+        $imgSrc = !empty($p['image_path']) ? $p['image_path'] : (!empty($p['image_url']) ? $p['image_url'] : '');
+      ?>
+      <article class="project-card">
+        <div class="project-img">
+          <?php if ($imgSrc): ?>
+            <img src="<?= htmlspecialchars($imgSrc) ?>" alt="<?= htmlspecialchars($p['title']) ?>" loading="lazy">
+          <?php else: ?>
+            <div class="project-img-placeholder">🚀</div>
+          <?php endif; ?>
+        </div>
+        <div class="project-body">
+          <div class="project-tags"><?php foreach ($tags as $tag): ?><span class="project-tag"><?= htmlspecialchars($tag) ?></span><?php endforeach; ?></div>
+          <h3 class="project-title"><?= htmlspecialchars($p['title']) ?></h3>
+          <p class="project-desc"><?= htmlspecialchars($p['description']) ?></p>
+          <div class="project-links">
+            <?php if (!empty($p['github_url'])): ?><a href="<?= htmlspecialchars($p['github_url']) ?>" class="project-link" target="_blank">🐙 GitHub →</a><?php endif; ?>
+            <?php if (!empty($p['live_url'])): ?><a href="<?= htmlspecialchars($p['live_url']) ?>" class="project-link" target="_blank">🔗 Live Demo →</a><?php endif; ?>
+          </div>
+        </div>
+      </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Get In Touch</div>
+      <h2 class="section-title">Let's work together</h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <h3>Ready to build something great?</h3>
+        <p>I'm always open to discussing new projects and opportunities. Drop me a message!</p>
+        <div class="contact-item"><div class="contact-icon">📧</div><span><?= htmlspecialchars($siteEmail) ?></span></div>
+        <div class="contact-item"><div class="contact-icon">📍</div><span><?= htmlspecialchars($siteLocation) ?></span></div>
+        <div class="contact-item"><div class="contact-icon">🕐</div><span>Mon–Fri, 9am–6pm IST</span></div>
+      </div>
+      <form class="contact-form reveal" id="contactForm" novalidate>
+        <div class="form-row">
+          <div class="form-group"><label for="name">Full Name</label><input type="text" id="name" name="name" placeholder="John Doe" required></div>
+          <div class="form-group"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="john@example.com" required></div>
+        </div>
+        <div class="form-group"><label for="subject">Subject</label><input type="text" id="subject" name="subject" placeholder="Project Inquiry…"></div>
+        <div class="form-group"><label for="message">Message</label><textarea id="message" name="message" placeholder="Tell me about your project…" required></textarea></div>
+        <div class="form-msg" id="formMsg"></div>
+        <button type="submit" class="btn btn-primary">Send Message ✉️</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-socials">
+    <a href="<?= htmlspecialchars($socialGithub) ?>"    class="social-btn" title="GitHub"   target="_blank">🐙</a>
+    <a href="<?= htmlspecialchars($socialLinkedin) ?>"   class="social-btn" title="LinkedIn" target="_blank">💼</a>
+    <a href="<?= htmlspecialchars($socialTwitter) ?>"    class="social-btn" title="Twitter"  target="_blank">🐦</a>
+    <a href="mailto:<?= htmlspecialchars($siteEmail) ?>" class="social-btn" title="Email">✉️</a>
+  </div>
+  <p>© <?= date('Y') ?> <?= htmlspecialchars($siteName) ?>. Built with PHP &amp; ❤️</p>
+</footer>
+<script src="/portfolio/js/main.js"></script>
+</body>
+</html>
